@@ -10,7 +10,7 @@ importacaoService.remover(idsDasTransacoes);
 ```
 
 - Ler o JSON com `DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS` ligado.
-- Uma transacao invalida faz a pagina inteira ser rejeitada (`IllegalArgumentException`).
+- Uma transacao invalida nao derruba a pagina: ela volta em `Resultado.rejeitadas` e vai para o log. Conferir essa lista.
 
 ## Contrato com o frontend (Kalil)
 
@@ -36,3 +36,7 @@ As rotas ja exigem a sessao do administrador (SegurancaConfig). Definir com a eq
 ## Protecao no banco
 
 Rodar `docs/stb-proteger-originais.sql` uma vez.
+
+## Sincronizacao
+
+`POST /api/financeiro/sincronizacao` (login de admin e token CSRF) busca na Pluggy e guarda. `accountId` so e necessario se a conexao tiver mais de uma conta. Variaveis: `PLUGGY_CLIENT_ID`, `PLUGGY_CLIENT_SECRET`.
