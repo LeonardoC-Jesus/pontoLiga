@@ -1,4 +1,4 @@
-package br.com.calabotics.pontoliga.config;
+package br.com.calabotics.pontoliga.pluggyconection.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
