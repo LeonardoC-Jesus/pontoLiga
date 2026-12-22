@@ -36,8 +36,7 @@ public class ConexaoBancariaController {
     }
 
     @GetMapping("/transacoes")
-    public List<PluggyTransactionResponse>
-    buscarTransacoes(@RequestParam String accountId) {
+    public List<PluggyTransactionResponse> buscarTransacoes(@RequestParam String accountId) {
 
         var conexao = conexaoService.buscarConexao()
                 .orElseThrow(() -> new ResponseStatusException(

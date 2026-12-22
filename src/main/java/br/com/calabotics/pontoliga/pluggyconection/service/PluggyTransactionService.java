@@ -3,11 +3,13 @@ package br.com.calabotics.pontoliga.pluggyconection.service;
 import br.com.calabotics.pontoliga.pluggyconection.config.PluggyConfig;
 import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyTransactionResponse;
 import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyTransactionsResponse;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
 public class PluggyTransactionService {
     private final RestClient restClient;
     private final PluggyAuthService authService;
