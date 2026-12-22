@@ -5,6 +5,9 @@ import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyTransactionResponse
 import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyTransactionsResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
+
+import java.net.URI;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,12 +16,14 @@ import java.util.List;
 public class PluggyTransactionService {
     private final RestClient restClient;
     private final PluggyAuthService authService;
+    private final String baseUrl;
 
     public PluggyTransactionService(
             PluggyConfig config,
             PluggyAuthService authService
     ) {
         this.authService = authService;
+        this.baseUrl = config.baseUrl();
 
         this.restClient = RestClient.builder()
                 .baseUrl(config.baseUrl())
@@ -68,6 +73,28 @@ public class PluggyTransactionService {
 
         } while (proximaPagina != null);
 
+        return transacoes;
+    }
+
+    /** Transacoes com o JSON completo da Pluggy (usado pelo modulo financeiro). */
+    public List<JsonNode> buscarTransacoesOriginais(String accountId) {
+        List<JsonNode> transacoes = new ArrayList<>();
+        // "next" ja vem pronto ("?accountId=...&after=...") e codificado: usar como esta
+        String consulta = "?accountId=" + accountId;
+
+        while (consulta != null) {
+            JsonNode resposta = restClient.get()
+                    .uri(URI.create(baseUrl + "/v2/transactions" + consulta))
+                    .header("X-API-KEY", authService.obterApiKey())
+                    .retrieve()
+                    .body(JsonNode.class);
+
+            if (resposta == null) {
+                throw new IllegalStateException("A Pluggy não retornou uma resposta.");
+            }
+            resposta.path("results").forEach(transacoes::add);
+            consulta = resposta.path("next").isString() ? resposta.path("next").asString() : null;
+        }
         return transacoes;
     }
 }

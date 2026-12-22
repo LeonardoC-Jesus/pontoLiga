@@ -6,6 +6,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import br.com.calabotics.pontoliga.service.ImportacaoService;
+import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyAccountResponse;
+import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyAccountsResponse;
+import br.com.calabotics.pontoliga.pluggyconection.entity.ConexaoBancaria;
+import br.com.calabotics.pontoliga.pluggyconection.service.ConexaoBancariaService;
+import br.com.calabotics.pontoliga.pluggyconection.service.PluggyAccountService;
+import br.com.calabotics.pontoliga.pluggyconection.service.PluggyAuthService;
+import br.com.calabotics.pontoliga.pluggyconection.service.PluggyConnectService;
+import br.com.calabotics.pontoliga.pluggyconection.service.PluggyTransactionService;
+import org.mockito.Mockito;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.List;
@@ -26,12 +36,20 @@ import org.springframework.test.web.servlet.MockMvc;
 @TestPropertySource(properties = {
         "spring.datasource.url=${TEST_DB_URL:jdbc:postgresql://localhost:5432/stb_teste}",
         "app.rfid.api-key=chave-somente-para-testes",
-        "app.admin.password=senha-somente-para-testes"
+        "app.admin.password=senha-somente-para-testes",
+        "pluggy.client-id=teste",
+        "pluggy.client-secret=teste"
 })
 class FinanceiroTest {
     @Autowired ImportacaoService importacao;
     @Autowired JdbcTemplate jdbc;
     @Autowired MockMvc mvc;
+    // A Pluggy e simulada: os testes nao usam internet nem chaves reais
+    @MockitoBean PluggyAuthService autenticacao;
+    @MockitoBean PluggyConnectService conexaoPluggy;
+    @MockitoBean ConexaoBancariaService conexoes;
+    @MockitoBean PluggyAccountService contasPluggy;
+    @MockitoBean PluggyTransactionService transacoesPluggy;
 
     @BeforeEach
     void limpar() {
@@ -119,6 +137,67 @@ class FinanceiroTest {
                 .andExpect(jsonPath("$.itens[0].valor").value(100.00))
                 .andExpect(jsonPath("$.itens[0].data").value("2026-12-19"))
                 .andExpect(jsonPath("$.itens[0].status").value("EFETIVADA"));
+    }
+
+    @Test
+    void aceitaDadosVariados() throws Exception {
+        var mapper = JsonMapper.builder().build();
+        var sorteio = new java.util.Random(42);
+        var lista = new java.util.ArrayList<JsonNode>();
+        var entradas = java.math.BigDecimal.ZERO;
+        for (int i = 0; i < 500; i++) {
+            boolean entrada = sorteio.nextBoolean();
+            var valor = java.math.BigDecimal.valueOf(sorteio.nextInt(10_000_000), 2);
+            boolean efetivada = sorteio.nextInt(5) > 0;
+            if (entrada && efetivada) entradas = entradas.add(valor);
+            var no = mapper.createObjectNode()
+                    .put("id", "t" + i)
+                    .put("type", entrada ? "CREDIT" : "DEBIT")
+                    .put("status", efetivada ? "POSTED" : "PENDING")
+                    .put("amount", entrada ? valor : valor.negate())
+                    .put("currencyCode", "BRL")
+                    .put("date", java.time.Instant.parse("2026-01-01T12:00:00Z")
+                            .plusSeconds(sorteio.nextInt(30_000_000)).toString());
+            if (sorteio.nextBoolean()) no.put("description", "Compra ção #" + i + " " + "x".repeat(sorteio.nextInt(600)));
+            if (sorteio.nextBoolean()) no.putObject("paymentData").put("paymentMethod", "PIX")
+                    .putObject("payer").put("name", "Pessoa " + i);
+            lista.add(no);
+        }
+        var r = importacao.importar("conta1", lista);
+        assertEquals(500, r.novas());
+        assertTrue(r.rejeitadas().isEmpty());
+        assertEquals(0, entradas.compareTo(jdbc.queryForObject(
+                "SELECT sum(valor) FROM transacoes WHERE tipo = 'ENTRADA' AND status = 'EFETIVADA'",
+                java.math.BigDecimal.class)));
+    }
+
+    @Test
+    void umaTransacaoRuimNaoDerrubaAsOutras() throws Exception {
+        var mapper = JsonMapper.builder().build();
+        var lista = new java.util.ArrayList<JsonNode>(tx("boa", "CREDIT", "10", "POSTED", null));
+        lista.add(mapper.readTree("{\"id\":\"sem-valor\",\"currencyCode\":\"BRL\"}"));
+        lista.add(mapper.readTree("""
+                {"id":"data-ruim","date":"ontem","type":"DEBIT","status":"POSTED","amount":1,"currencyCode":"BRL"}
+                """));
+        var r = importacao.importar("conta1", lista);
+        assertEquals(1, r.novas());
+        assertEquals(2, r.rejeitadas().size());
+    }
+
+    @Test
+    void sincronizaBuscandoNaPluggyEGuardando() throws Exception {
+        Mockito.when(conexoes.buscarConexao())
+                .thenReturn(java.util.Optional.of(ConexaoBancaria.builder().itemId("item1").build()));
+        var conta = new PluggyAccountResponse("conta1", "BANK", null, null, null, null, null, "item1", null, "BRL");
+        Mockito.when(contasPluggy.buscarContas("item1"))
+                .thenReturn(new PluggyAccountsResponse(1, 1, 1, List.of(conta)));
+        Mockito.when(transacoesPluggy.buscarTransacoesOriginais("conta1"))
+                .thenReturn(tx("a", "CREDIT", "50", "POSTED", null));
+
+        mvc.perform(post("/api/financeiro/sincronizacao").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.novas").value(1));
+        assertEquals(1, contar("transacoes"));
     }
 
     private int contar(String tabela) {
