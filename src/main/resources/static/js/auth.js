@@ -26,7 +26,7 @@ async function tratarLogin(evento) {
     });
 
     if (resposta.ok) {
-      window.location.href = '/pages/atas.html';
+      window.location.href = '/pages/extrato.html';
       return;
     }
     if (resposta.status === 401) {
