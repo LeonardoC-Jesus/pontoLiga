@@ -1,6 +1,7 @@
 package br.com.calabotics.pontoliga.pluggyconection.service;
 
-import br.com.calabotics.pontoliga.pluggyconection.config.PluggyConfig;
+
+import br.com.calabotics.pontoliga.config.PluggyConfig;
 import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyAuthRequest;
 import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyAuthResponse;
 import org.springframework.stereotype.Service;

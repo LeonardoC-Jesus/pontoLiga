@@ -1,6 +1,6 @@
 package br.com.calabotics.pontoliga.pluggyconection.service;
 
-import br.com.calabotics.pontoliga.pluggyconection.config.PluggyConfig;
+import br.com.calabotics.pontoliga.config.PluggyConfig;
 import br.com.calabotics.pontoliga.pluggyconection.dto.PluggyConnectResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
