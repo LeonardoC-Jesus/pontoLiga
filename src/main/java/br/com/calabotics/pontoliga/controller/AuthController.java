@@ -16,6 +16,14 @@ public class AuthController {
 
     @GetMapping("/me")
     public UsuarioLogadoResponse me(Authentication autenticacao) {
-        return new UsuarioLogadoResponse(autenticacao.getName());
+
+        String perfil = autenticacao.getAuthorities()
+                .stream()
+                .findFirst()
+                .orElseThrow()
+                .getAuthority()
+                .replace("ROLE_", "");
+
+        return new UsuarioLogadoResponse(autenticacao.getName(), perfil);
     }
 }
