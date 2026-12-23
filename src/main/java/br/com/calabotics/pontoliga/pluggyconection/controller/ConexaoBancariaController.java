@@ -8,10 +8,12 @@ import br.com.calabotics.pontoliga.pluggyconection.service.ConexaoBancariaServic
 import br.com.calabotics.pontoliga.pluggyconection.service.PluggyAccountService;
 import br.com.calabotics.pontoliga.pluggyconection.service.PluggyItemService;
 import br.com.calabotics.pontoliga.pluggyconection.service.PluggyTransactionService;
+import br.com.calabotics.pontoliga.service.ImportacaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,6 +26,7 @@ public class ConexaoBancariaController {
     private final PluggyItemService pluggyItemService;
     private final PluggyAccountService accountService;
     private final PluggyTransactionService transactionService;
+    private final ImportacaoService importacaoService;
 
     @GetMapping("/contas")
     public PluggyAccountsResponse buscarContas() {
@@ -35,19 +38,18 @@ public class ConexaoBancariaController {
         return accountService.buscarContas(conexao.getItemId());
     }
 
-    @GetMapping("/transacoes")
-    public List<PluggyTransactionResponse> buscarTransacoes(@RequestParam String accountId) {
-
+    @PostMapping("/sincronizar")
+    public ImportacaoService.Resultado sincronizar(@RequestParam String accountId) {
         var conexao = conexaoService.buscarConexao()
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Nenhuma conexão bancária cadastrada."
                 ));
 
-        var contas = accountService.buscarContas(conexao.getItemId());
+        var contasPluggy = accountService.buscarContas(conexao.getItemId());
 
-        boolean contaValida = contas.results() != null
-                && contas.results().stream()
+        boolean contaValida = contasPluggy.results() != null
+                && contasPluggy.results().stream()
                 .anyMatch(conta -> conta.id().equals(accountId));
 
         if (!contaValida) {
@@ -57,7 +59,9 @@ public class ConexaoBancariaController {
             );
         }
 
-        return transactionService.buscarTransacoes(accountId);
+        List<JsonNode> transacoes = transactionService.buscarTransacoesOriginais(accountId);
+
+        return importacaoService.importar(accountId, transacoes);
     }
 
     @PostMapping
