@@ -62,9 +62,29 @@ public class SegurancaConfig {
                         .csrfTokenRequestHandler(tratadorCsrf))
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 .authorizeHttpRequests(regras -> regras
+
                         .requestMatchers("/", "/index.html", "/pages/login.html",
                                 "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
-                        .anyRequest().authenticated())
+
+                        // Extrato: ADMIN e MEMBER
+                        .requestMatchers("/pages/extrato.html",
+                                "/api/extrato/**").hasAnyRole("ADMIN", "MEMBER")
+
+                        // Atas: somente ADMIN
+                        .requestMatchers("/pages/atas.html", "/pages/ata-detalhes.html",
+                                "/api/atas/**").hasRole("ADMIN")
+
+                        // Membros: somente ADMIN
+                        .requestMatchers("/pages/membros.html",
+                                "/api/membros/**").hasRole("ADMIN")
+
+                        // Identificação do usuário: qualquer usuário autenticado
+                        .requestMatchers("/api/auth/me").authenticated()
+
+                        // Qualquer outra rota protegida somente: ADMIN
+                        .anyRequest().hasRole("ADMIN"))
+
+
                 .formLogin(login -> login
                         .loginPage("/pages/login.html")
                         .loginProcessingUrl("/api/auth/login")
