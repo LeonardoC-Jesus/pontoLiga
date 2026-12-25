@@ -26,7 +26,7 @@ function mensagemDeErro(status, dados) {
   if (dados && dados.detail) {
     return dados.detail;
   }
-  return 'Não foi possível concluir a operação (código ' + status + ').';
+  return 'Não foi possível concluir a operação.';
 }
 
 // Chamada à API do painel. "corpo" é um objeto, enviado como JSON.
@@ -58,7 +58,7 @@ async function api(url, opcoes = {}) {
   }
 
   if (resposta.status === 401) {
-    window.location.href = '/pages/login.html';
+    window.location.href = '/pages/login.html?sessao=expirada';
     throw new ErroApi('Sessão expirada. Faça login novamente.', 401, null);
   }
 

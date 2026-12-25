@@ -26,7 +26,7 @@ async function tratarLogin(evento) {
     });
 
     if (resposta.ok) {
-      window.location.href = '/pages/atas.html';
+      window.location.href = '/pages/extrato.html';
       return;
     }
     if (resposta.status === 401) {
@@ -34,7 +34,7 @@ async function tratarLogin(evento) {
     } else if (resposta.status === 403) {
       erro.textContent = 'A página expirou. Recarregue-a e tente novamente.';
     } else {
-      erro.textContent = 'Não foi possível entrar (código ' + resposta.status + ').';
+      erro.textContent = 'Não foi possível entrar.';
     }
   } catch (e) {
     erro.textContent = 'Não foi possível conectar ao servidor.';
@@ -58,7 +58,17 @@ async function sair() {
 async function mostrarUsuarioLogado() {
   try {
     const usuario = await api('/api/auth/me');
+
     document.getElementById('usuario-logado').textContent = usuario.username;
+
+    if(usuario.perfil === 'MEMBER') {
+      document.querySelectorAll(
+          '.menu a[href="/pages/atas.html"], .menu a[href="/pages/membros.html"], '
+          + '.menu a[href="/pages/pluggy.html"], #btn-sincronizar'
+      ).forEach(link => {
+        link.style.display = 'none';
+      })
+    }
   } catch (e) {
     // sem sessão: o api() já redireciona para o login
   }
@@ -68,6 +78,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const formLogin = document.getElementById('form-login');
   if (formLogin) {
     formLogin.addEventListener('submit', tratarLogin);
+
+    // O api() acrescenta este parâmetro quando a sessão expira durante o uso
+    if (new URLSearchParams(window.location.search).get('sessao') === 'expirada') {
+      const erro = document.getElementById('erro-login');
+      erro.textContent = 'Sua sessão expirou. Entre novamente.';
+      erro.hidden = false;
+    }
   }
 
   const botaoSair = document.getElementById('btn-sair');
