@@ -26,7 +26,7 @@ async function tratarLogin(evento) {
     });
 
     if (resposta.ok) {
-      window.location.href = '/pages/extrato.html';
+      window.location.href = '/pages/atas.html';
       return;
     }
     if (resposta.status === 401) {
@@ -58,12 +58,12 @@ async function sair() {
 async function mostrarUsuarioLogado() {
   try {
     const usuario = await api('/api/auth/me');
-
     document.getElementById('usuario-logado').textContent = usuario.username;
 
     if(usuario.perfil === 'MEMBER') {
       document.querySelectorAll(
-          '.menu a[href="/pages/atas.html"], .menu a[href="/pages/membros.html"]'
+          '.menu a[href="/pages/atas.html"], .menu a[href="/pages/membros.html"], '
+          + '.menu a[href="/pages/pluggy.html"], #btn-sincronizar'
       ).forEach(link => {
         link.style.display = 'none';
       })
