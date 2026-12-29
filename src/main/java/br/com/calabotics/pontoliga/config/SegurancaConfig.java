@@ -68,7 +68,8 @@ public class SegurancaConfig {
 
                         // Extrato e Financeiro: ADMIN e MEMBER
                         .requestMatchers("/pages/extrato.html",
-                                "/api/extrato/**", "/api/financeiro/**").hasAnyRole("ADMIN", "MEMBER")
+                                "/api/extrato/**", "/api/financeiro/**",
+                                "/pages/entradas.html", "/pages/saidas.html").hasAnyRole("ADMIN", "MEMBER")
 
                         // Atas: somente ADMIN
                         .requestMatchers("/pages/atas.html", "/pages/ata-detalhes.html",
