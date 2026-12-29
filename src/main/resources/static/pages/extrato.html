@@ -29,16 +29,16 @@
 
 <main class="conteudo">
   <div class="ata-titulo-linha">
-    <h1>Resumo financeiro</h1>
+    <h1 id="titulo-pagina">Resumo financeiro</h1>
     <button type="button" id="btn-sincronizar" class="btn btn-primario no-print">Sincronizar com o banco</button>
   </div>
   <p id="aviso-sincronizacao" class="aviso-vazio" role="status" hidden></p>
   <p id="erro-sincronizacao" class="mensagem-erro" role="alert" hidden></p>
 
   <nav id="abas" class="abas no-print" aria-label="Módulo financeiro">
-    <a href="/pages/extrato.html" class="ativo" aria-current="page">Resumo</a>
-    <a href="/pages/entradas.html">Entradas</a>
-    <a href="/pages/saidas.html">Saídas</a>
+    <a href="/pages/extrato.html" data-aba="resumo">Resumo</a>
+    <a href="/pages/extrato.html?lista=entradas" data-aba="entradas">Entradas</a>
+    <a href="/pages/extrato.html?lista=saidas" data-aba="saidas">Saídas</a>
   </nav>
 
   <form id="form-filtro" class="filtro no-print" novalidate>
@@ -101,6 +101,33 @@
       </table>
     </div>
   </section>
+
+  <!-- Abas Entradas e Saídas (?lista=entradas ou ?lista=saidas) -->
+  <section id="lista" hidden>
+    <div class="tabela-rolagem">
+      <table>
+        <thead>
+        <tr>
+          <th>Data</th>
+          <th>Descrição</th>
+          <th id="coluna-pessoa">Remetente</th>
+          <th>Situação</th>
+          <th class="valor">Valor</th>
+          <th><span class="so-leitor">Ações</span></th>
+        </tr>
+        </thead>
+        <tbody id="corpo-movimentacoes"></tbody>
+      </table>
+    </div>
+
+    <div class="paginacao no-print">
+      <span id="paginacao-texto"></span>
+      <div class="paginacao-botoes">
+        <button type="button" id="btn-anterior" class="btn btn-claro">Anterior</button>
+        <button type="button" id="btn-proxima" class="btn btn-claro">Próxima</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <dialog id="modal-detalhes" aria-labelledby="detalhe-titulo">
@@ -134,6 +161,7 @@
 <script src="/js/api.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/financeiro.js"></script>
+<script src="/js/movimentacoes.js"></script>
 <script src="/js/extrato.js"></script>
 </body>
 </html>
