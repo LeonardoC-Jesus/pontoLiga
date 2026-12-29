@@ -124,8 +124,12 @@ async function sincronizar() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function prepararResumo() {
   prepararFiltro(carregarResumo);
   document.getElementById('btn-sincronizar').addEventListener('click', sincronizar);
   carregarResumo();
-});
+}
+
+if (!LISTA) {
+  document.addEventListener('DOMContentLoaded', prepararResumo);
+}

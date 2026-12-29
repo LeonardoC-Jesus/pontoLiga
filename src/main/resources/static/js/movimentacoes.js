@@ -1,12 +1,11 @@
-// Listagem de entradas ou de saídas. A página informa qual delas em <body data-lista="entradas|saidas">.
+// Listagem de entradas ou de saídas (abas de extrato.html). LISTA vem do financeiro.js.
 
-const LISTA = document.body.dataset.lista;
 const NOME_LISTA = LISTA === 'entradas' ? 'entrada' : 'saída';
 const TAMANHO_PAGINA = 20;
 
 let paginaAtual = 0;
 let periodoAplicado = new URLSearchParams(); // muda só ao filtrar ou limpar, não enquanto a data é digitada
-let ultimaConsulta = 0;
+let ultimaConsultaLista = 0;
 
 function criarLinha(movimentacao) {
   const linha = document.createElement('tr');
@@ -31,7 +30,7 @@ function atualizarPaginacao(pagina) {
 }
 
 async function carregarPagina(numero) {
-  const consulta = ++ultimaConsulta;
+  const consulta = ++ultimaConsultaLista;
   const lista = document.getElementById('lista');
 
   paginaAtual = numero;
@@ -45,7 +44,7 @@ async function carregarPagina(numero) {
 
   try {
     const pagina = await api('/api/financeiro/' + LISTA + '?' + parametros);
-    if (consulta !== ultimaConsulta) {
+    if (consulta !== ultimaConsultaLista) {
       return; // o filtro ou a página mudou enquanto esta consulta carregava
     }
 
@@ -66,7 +65,7 @@ async function carregarPagina(numero) {
     document.getElementById('aviso').hidden = true;
     lista.hidden = false;
   } catch (e) {
-    if (consulta === ultimaConsulta) {
+    if (consulta === ultimaConsultaLista) {
       tratarErroFinanceiro(e);
     }
   }
@@ -77,9 +76,19 @@ function aplicarPeriodo() {
   carregarPagina(0);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function prepararLista() {
+  const titulo = (LISTA === 'entradas' ? 'Entradas' : 'Saídas') + ' financeiras';
+  document.title = titulo + ' - PontoLiga';
+  document.getElementById('titulo-pagina').textContent = titulo;
+  document.getElementById('coluna-pessoa').textContent = LISTA === 'entradas' ? 'Remetente' : 'Destinatário';
+  document.getElementById('btn-sincronizar').hidden = true;
+
   prepararFiltro(aplicarPeriodo, () => carregarPagina(paginaAtual));
   document.getElementById('btn-anterior').addEventListener('click', () => carregarPagina(paginaAtual - 1));
   document.getElementById('btn-proxima').addEventListener('click', () => carregarPagina(paginaAtual + 1));
   aplicarPeriodo();
-});
+}
+
+if (LISTA) {
+  document.addEventListener('DOMContentLoaded', prepararLista);
+}

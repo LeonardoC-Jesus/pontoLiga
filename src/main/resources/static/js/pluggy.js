@@ -1,12 +1,25 @@
 
 const botaoConectar = document.getElementById("btnConectar");
 const mensagem = document.getElementById("mensagem");
+const caixaErro = document.getElementById("erro");
+
+function mostrarMensagem(texto) {
+    caixaErro.hidden = true;
+    mensagem.textContent = texto;
+    mensagem.hidden = false;
+}
+
+// Usa a mesma caixa de erro das outras páginas (mostrarErro, do api.js)
+function mostrarFalha(texto) {
+    mensagem.hidden = true;
+    mostrarErro(texto);
+}
 
 botaoConectar.addEventListener("click", async () => {
 
     try {
 
-        mensagem.textContent = "Preparando conexão...";
+        mostrarMensagem("Preparando conexão...");
 
         // Solicita um Connect Token ao nosso backend
   
@@ -37,19 +50,18 @@ botaoConectar.addEventListener("click", async () => {
                     });
 
                     console.log("Conexão registrada:", conexao);
-                    mensagem.textContent = "Conta bancária conectada e registrada com sucesso!";
+                    mostrarMensagem("Conta bancária conectada e registrada com sucesso!");
 
                 } catch(erro) {
                     console.error(erro);
-                    document.getElementById("mensagem").textContent = "A conta foi conectada, mas não foi possível registrá-la.";
+                    mostrarFalha("A conta foi conectada, mas não foi possível registrá-la.");
                 }
 
             },
 
             onError: (erro) => {
 
-                mensagem.textContent =
-                    "Erro na conexão: " + erro.message;
+                mostrarFalha("Erro na conexão: " + erro.message);
 
             },
 
@@ -65,7 +77,7 @@ botaoConectar.addEventListener("click", async () => {
 
     } catch (erro) {
 
-        mensagem.textContent = erro.message;
+        mostrarFalha(erro.message);
         console.error(erro);
 
     }
