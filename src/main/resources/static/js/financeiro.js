@@ -8,6 +8,18 @@ const FORMATO_HORA = new Intl.DateTimeFormat('pt-BR', {
 const NOMES_TIPO = { ENTRADA: 'Entrada', SAIDA: 'Saída' };
 const NOMES_STATUS = { PENDENTE: 'Pendente', EFETIVADA: 'Efetivada' };
 
+/* ---------- Aba aberta ---------- */
+
+// Resumo, Entradas e Saídas são abas de extrato.html, a página financeira que o backend libera ao MEMBER.
+// "entradas", "saidas" ou null (resumo).
+const LISTA = ['entradas', 'saidas'].find((l) => l === new URLSearchParams(window.location.search).get('lista')) || null;
+
+function marcarAbaAtiva() {
+  const aba = document.querySelector('#abas [data-aba="' + (LISTA || 'resumo') + '"]');
+  aba.classList.add('ativo');
+  aba.setAttribute('aria-current', 'page');
+}
+
 /* ---------- Formatação ---------- */
 
 function formatarMoeda(valor) {
@@ -211,6 +223,7 @@ async function abrirDetalhes(id) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  marcarAbaAtiva();
   document.getElementById('btn-fechar').addEventListener('click', () => {
     document.getElementById('modal-detalhes').close();
   });
