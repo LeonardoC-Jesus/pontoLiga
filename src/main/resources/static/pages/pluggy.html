@@ -1,45 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/css/style.css">
-    <title>Conectar conta - Calabotics</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conexão bancária - PontoLiga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Khula:wght@400;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-
 <header class="topo no-print">
-    <div class="topo-marca">
-        <span class="marca-nome">PontoLiga</span>
-        <span class="marca-sub">Liga Calabotics</span>
-    </div>
-    <nav class="menu">
-        <a href="/pages/atas.html">Atas</a>
-        <a href="/pages/membros.html">Membros</a>
-        <a href="/pages/extrato.html">Extrato</a>
-        <a href="/pages/pluggy.html" class="ativo">Conexão Bancária</a>
-    </nav>
-    <div class="topo-usuario">
-        <span id="usuario-logado">ADMIN</span>
-        <button type="button" id="btn-sair" class="btn btn-sobre-escuro">Sair</button>
-    </div>
+  <div class="topo-marca">
+    <span class="marca-nome">PontoLiga</span>
+    <span class="marca-sub">Liga Calabotics</span>
+  </div>
+  <nav class="menu">
+    <a href="/pages/atas.html">Atas</a>
+    <a href="/pages/membros.html">Membros</a>
+    <a href="/pages/extrato.html">Extrato</a>
+    <a href="/pages/pluggy.html" class="ativo">Conexão Bancária</a>
+  </nav>
+  <div class="topo-usuario">
+    <span id="usuario-logado">ADMIN</span>
+    <button type="button" id="btn-sair" class="btn btn-sobre-escuro">Sair</button>
+  </div>
 </header>
 
-<h1>Transparência Bancária - Calabotics</h1>
+<main class="conteudo">
+  <div class="ata-titulo-linha">
+    <h1>Conexão bancária</h1>
+    <button type="button" id="btnConectar" class="btn btn-primario">Conectar conta bancária</button>
+  </div>
 
-<p>Conecte a conta bancária da organização.</p>
+  <p id="mensagem" class="aviso-vazio" role="status" hidden></p>
+  <p id="erro" class="mensagem-erro" role="alert" hidden></p>
 
-<button id="btnConectar">
-    Conectar conta bancária
-</button>
-
-<p id="mensagem"></p>
+  <section class="cartao">
+    <h2>Transparência bancária</h2>
+    <p>Conecte a conta bancária da organização. A autorização é feita na janela segura da Pluggy.</p>
+    <p class="cartao-nota">Depois de conectar, abra o <a href="/pages/extrato.html">Extrato</a> e use o botão
+      "Sincronizar com o banco" para trazer as movimentações.</p>
+  </section>
+</main>
 
 <script src="https://cdn.pluggy.ai/pluggy-connect/v2.8.2/pluggy-connect.js"></script>
 <script src="/js/api.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/pluggy.js"></script>
-
 </body>
 </html>
