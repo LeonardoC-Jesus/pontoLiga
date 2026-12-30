@@ -66,9 +66,10 @@ public class SegurancaConfig {
                         .requestMatchers("/", "/index.html", "/pages/login.html",
                                 "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
 
-                        // Extrato: ADMIN e MEMBER
+                        // Extrato e Financeiro: ADMIN e MEMBER
                         .requestMatchers("/pages/extrato.html",
-                                "/api/extrato/**").hasAnyRole("ADMIN", "MEMBER")
+                                "/api/extrato/**", "/api/financeiro/**",
+                                "/pages/entradas.html", "/pages/saidas.html").hasAnyRole("ADMIN", "MEMBER")
 
                         // Atas: somente ADMIN
                         .requestMatchers("/pages/atas.html", "/pages/ata-detalhes.html",
@@ -77,6 +78,10 @@ public class SegurancaConfig {
                         // Membros: somente ADMIN
                         .requestMatchers("/pages/membros.html",
                                 "/api/membros/**").hasRole("ADMIN")
+
+                        // Pluggy: somente ADMIN
+                        .requestMatchers("/api/conexao-bancaria/**",
+                                 "/api/pluggy/**", "/pages/pluggy.html").hasRole("ADMIN")
 
                         // Identificação do usuário: qualquer usuário autenticado
                         .requestMatchers("/api/auth/me").authenticated()

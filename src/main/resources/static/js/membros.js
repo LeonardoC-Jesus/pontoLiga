@@ -5,6 +5,7 @@ let membroEditandoId = null;
 const modal = document.getElementById('modal-membro');
 const formulario = document.getElementById('form-membro');
 const erroFormulario = document.getElementById('erro-form');
+const botaoSalvar = formulario.querySelector('[type="submit"]');
 
 function abrirModal(membro) {
   membroEditandoId = membro ? membro.id : null;
@@ -24,6 +25,7 @@ async function carregarMembros() {
 
   try {
     const membros = await api('/api/membros');
+    document.getElementById('erro').hidden = true;
     corpo.replaceChildren();
 
     if (membros.length === 0) {
@@ -70,18 +72,22 @@ async function salvarMembro(evento) {
     return;
   }
 
+  botaoSalvar.disabled = true; // evita enviar duas vezes com um clique duplo
   try {
     if (membroEditandoId === null) {
       await api('/api/membros', { method: 'POST', corpo: dados });
     } else {
       await api('/api/membros/' + membroEditandoId, { method: 'PUT', corpo: dados });
     }
-    modal.close();
-    await carregarMembros();
   } catch (e) {
     erroFormulario.textContent = e.message;
     erroFormulario.hidden = false;
+    return;
+  } finally {
+    botaoSalvar.disabled = false;
   }
+  modal.close();
+  await carregarMembros();
 }
 
 document.addEventListener('DOMContentLoaded', () => {

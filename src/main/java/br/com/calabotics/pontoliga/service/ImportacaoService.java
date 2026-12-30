@@ -11,14 +11,21 @@ import tools.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.*;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Contrato com o modulo de integracao (Pluggy). */
 @Service
 public class ImportacaoService {
-    public record Resultado(int novas, int atualizadas, int inalteradas) {}
+    /** rejeitadas: "id: motivo" das transacoes que nao puderam ser lidas. */
+    public record Resultado(int novas, int atualizadas, int inalteradas, List<String> rejeitadas) {}
+
+    private static final Logger log = LoggerFactory.getLogger(ImportacaoService.class);
 
     private final ContaBancariaRepository contas;
     private final TransacaoRepository transacoes;
@@ -41,8 +48,17 @@ public class ImportacaoService {
                 .orElseGet(() -> contas.save(new ContaBancaria(accountId)));
         int novas = 0, atualizadas = 0, inalteradas = 0;
 
+        List<String> rejeitadas = new ArrayList<>();
         for (JsonNode json : results) {
-            Transacao dados = converter(json);
+            Transacao dados;
+            try {
+                dados = converter(json);
+            } catch (IllegalArgumentException | DateTimeException e) {
+                String motivo = json.path("id").asString("sem id") + ": " + e.getMessage();
+                log.warn("Transacao rejeitada: {}", motivo);
+                rejeitadas.add(motivo);
+                continue;
+            }
             Transacao t = transacoes.findByPluggyId(dados.getPluggyId())
                     .or(() -> daConexaoAnterior(conta, dados))
                     .orElse(null);
@@ -63,7 +79,7 @@ public class ImportacaoService {
             originais.save(new TransacaoOriginal(t, payload));
             if (nova) novas++; else atualizadas++;
         }
-        return new Resultado(novas, atualizadas, inalteradas);
+        return new Resultado(novas, atualizadas, inalteradas, rejeitadas);
     }
 
     /** Para o evento transactions/deleted: marca como removida, sem apagar. */
@@ -100,7 +116,8 @@ public class ImportacaoService {
             case "PENDING" -> Transacao.Status.PENDENTE;
             default -> throw new IllegalArgumentException("status desconhecido: " + j.get("status"));
         });
-        t.setDescricao(obrigatorio(j, "description").strip().replaceAll("\\s+", " "));
+        t.setDescricao(Objects.requireNonNullElse(texto(j, "description"), "Sem descrição")
+                .strip().replaceAll("\\s+", " "));
         t.setDescricaoOriginal(texto(j, "descriptionRaw"));
         t.setCategoria(texto(j, "category"));
         JsonNode p = j.path("paymentData");
