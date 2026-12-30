@@ -22,7 +22,7 @@
     <a href="/pages/pluggy.html">Conexão Bancária</a>
   </nav>
   <div class="topo-usuario">
-    <span id="usuario-logado">ADMIN</span>
+    <span id="usuario-logado"></span>
     <button type="button" id="btn-sair" class="btn btn-sobre-escuro">Sair</button>
   </div>
 </header>
@@ -30,7 +30,8 @@
 <main class="conteudo">
   <div class="ata-titulo-linha">
     <h1 id="titulo-pagina">Resumo financeiro</h1>
-    <button type="button" id="btn-sincronizar" class="btn btn-primario no-print">Sincronizar com o banco</button>
+    <button type="button" id="btn-sincronizar"
+            class="btn btn-primario no-print" hidden>Sincronizar com o banco</button>
   </div>
   <p id="aviso-sincronizacao" class="aviso-vazio" role="status" hidden></p>
   <p id="erro-sincronizacao" class="mensagem-erro" role="alert" hidden></p>

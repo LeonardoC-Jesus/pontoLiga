@@ -76,6 +76,10 @@ a:hover { color: var(--vinho); }
 .menu a:hover { color: var(--branco); }
 .menu a.ativo { color: var(--branco); border-bottom-color: var(--ambar); }
 
+.menu {
+  visibility: hidden;
+}
+
 .topo-usuario {
   margin-left: auto;
   display: flex;
