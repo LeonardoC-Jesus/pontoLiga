@@ -62,14 +62,31 @@ async function mostrarUsuarioLogado() {
 
     if(usuario.perfil === 'MEMBER') {
       document.querySelectorAll(
-          '.menu a[href="/pages/atas.html"], .menu a[href="/pages/membros.html"], '
-          + '.menu a[href="/pages/pluggy.html"], #btn-sincronizar'
+          '.menu a[href="/pages/atas.html"], ' +
+          '.menu a[href="/pages/membros.html"], ' +
+          '.menu a[href="/pages/pluggy.html"]'
       ).forEach(link => {
         link.style.display = 'none';
       })
     }
+
+    const lista = new URLSearchParams(window.location.search).get('lista');
+
+    const ePaginaResumo = !lista;
+
+    const botaoSincronizar = document.getElementById('btn-sincronizar');
+
+    if (botaoSincronizar) {
+      botaoSincronizar.hidden =
+          usuario.perfil !== 'ADMIN' || !ePaginaResumo;
+    }
+
   } catch (e) {
     // sem sessão: o api() já redireciona para o login
+  } finally {
+    document.querySelectorAll('.menu').forEach(menu => {
+      menu.style.visibility = 'visible';
+    })
   }
 }
 
